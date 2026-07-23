@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
 
 	SSL_library_init();
 	SSL_load_error_strings();
-    OpenSSL_add_ssl_algorithms();
+	OpenSSL_add_ssl_algorithms();
 
 	ctx = SSL_CTX_new(TLS_server_method());
 	if (ctx == NULL) {
