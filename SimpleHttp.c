@@ -1,13 +1,14 @@
 /*
- * Opens a HTTP server that immediately responds
+ * Opens an HTTP server that immediately responds
  * to requests with a fixed message.
  */
+#include <pthread.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include "CommonHttp.h"
 
 extern int setup_ip_socket(unsigned short port);
-static void send_response(int socket);
+static void *send_response(void *castedSocket);
 
 static const short DEFAULT_PORT = 80;
 
@@ -35,9 +36,9 @@ int main(int argc, char *argv[]) {
 				"[SERVER] Responding to %s:%d\n",
 				inet_ntoa(clientAddr.sin_addr),
 				clientAddr.sin_port);
-		send_response(clientSock);
-
-		close(clientSock);
+		pthread_t thread;
+		void *castedSock = (void *)(ssize_t) clientSock;
+		pthread_create(&thread, NULL, send_response, castedSock);
 	}
 
 	// Should never reach this
@@ -46,12 +47,15 @@ int main(int argc, char *argv[]) {
 }
 
 /*
- * Send a HTTP response through the socket
+ * Send an HTTP response through the socket
  * HTTP/1.0 200 OK
  * Content-Length: RETURN_MSG_LEN
  *
  * RETURN_MESSAGE
  */
-static void send_response(int socket) {
+static void *send_response(void *castedSocket) {
+	int socket = (ssize_t) castedSocket;
 	send(socket, HTTP_RESPONSE, HTTP_RESP_LEN, 0);
+	close(socket);
+	return NULL;
 }
