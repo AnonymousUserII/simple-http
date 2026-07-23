@@ -36,7 +36,8 @@ int setup_ip_socket(unsigned short port) {
 			(struct sockaddr *) &serverAddr,
 			sizeof(serverAddr));
 	if (bindStatus < 0) {
-		perror("[SOCKET] Could not bind socket");
+		fprintf(stderr, "[SOCKET] Could not bind socket on port %d: ", port);
+		perror("");
 		return -1;
 	}
 
